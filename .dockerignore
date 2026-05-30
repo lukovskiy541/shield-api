@@ -1,0 +1,14 @@
+__pycache__
+*.pyc
+*.pyo
+.git
+.gitignore
+.venv
+.env
+.idea
+.vscode
+*.ipynb_checkpoints
+docker-compose.yml
+prometheus/
+grafana/
+README*

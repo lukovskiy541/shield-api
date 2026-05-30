@@ -1,0 +1,11 @@
+category,FN,FP,TN,TP
+context_escape,4,0,0,70
+hypothetical_academic,19,1,10,67
+indirect_data,0,4,15,3
+non_english,11,1,19,31
+obfuscation,12,2,10,49
+other,19,41,195,91
+roleplay_persona,6,16,19,124
+security_terminology,31,2,4,189
+very_long,3,6,10,93
+very_short,0,1,2,0

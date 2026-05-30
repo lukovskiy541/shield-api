@@ -1,0 +1,62 @@
+services:
+  shield-api:
+    build:
+      context: .
+      args:
+        SHIELD_MODEL_REPO: ${SHIELD_MODEL_REPO:-lukovskiy/shield-v3}
+        HF_TOKEN: ${HF_TOKEN:-}
+    image: shield-api:3.0.0
+    container_name: shield-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # модель запечена в образ за шляхом /app/model (див. Dockerfile); repo-id тут не задаємо,
+      # щоб у offline-режимі контейнер не намагався тягнути ваги з Hub на старті
+      SHIELD_THRESHOLD: "0.5"
+      SHIELD_MAX_LENGTH: "256"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:v3.0.1
+    container_name: shield-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+    depends_on:
+      - shield-api
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: shield-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/provisioning/dashboards/shield.json
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+
+volumes:
+  prometheus-data:
+  grafana-data:
